@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="TngTech.ArchUnitNET.xUnitV3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\StockBridge.Api\StockBridge.Api.csproj" />
+    <ProjectReference Include="..\..\src\StockBridge.Worker\StockBridge.Worker.csproj" />
+  </ItemGroup>
+
+</Project>

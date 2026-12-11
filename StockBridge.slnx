@@ -10,6 +10,7 @@
     <Project Path="src/StockBridge.Worker/StockBridge.Worker.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/StockBridge.ArchitectureTests/StockBridge.ArchitectureTests.csproj" />
     <Project Path="tests/StockBridge.Core.Tests/StockBridge.Core.Tests.csproj" />
   </Folder>
   <Folder Name="/solution items/">
