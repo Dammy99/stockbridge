@@ -90,6 +90,7 @@ public sealed class SyncEnvironment : IAsyncLifetime
     {
         var settings = new Dictionary<string, string?>
         {
+            ["Logging:LogLevel:Default"] = "Warning",
             ["ConnectionStrings:stockbridge"] = StockBridgeConnectionString,
             ["Shopify:AdminBaseUrl"] = (shopifyBaseUrl ?? new Uri("http://localhost")).ToString(),
             ["Shopify:ClientId"] = ClientId,

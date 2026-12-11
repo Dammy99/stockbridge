@@ -37,5 +37,5 @@ public sealed class ShopifyOptions
 
     public TimeSpan RequestTimeout { get; set; } = TimeSpan.FromSeconds(30);
 
-    public Uri BaseUri => AdminBaseUrl ?? new Uri($"https://{ShopDomain}");
+    public Uri BaseUri => Mode == ShopifyMode.Demo && AdminBaseUrl is not null ? AdminBaseUrl : new Uri($"https://{ShopDomain}");
 }

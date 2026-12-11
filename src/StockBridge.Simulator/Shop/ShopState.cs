@@ -35,6 +35,7 @@ public sealed class ShopState(IOptions<SimulatorOptions> options, IHostEnvironme
             _bulkOperations.Clear();
             _idempotency.Clear();
             _subscriptions.Clear();
+            _tokens.Clear();
             _nextOrderId = 5_000_000_000;
             _nextOrderNumber = 1000;
             _nextLineId = 6_000_000_000;

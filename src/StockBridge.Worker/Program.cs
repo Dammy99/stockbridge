@@ -14,6 +14,7 @@ builder.Services.AddHostedService<InboxWorker>();
 builder.Services.AddHostedService<OutboxWorker>();
 builder.Services.AddHostedService<JobWorker>();
 builder.Services.AddHostedService<SchedulerWorker>();
+builder.Services.AddHostedService<WebhookRegistration>();
 
 var app = builder.Build();
 

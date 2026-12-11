@@ -30,6 +30,7 @@ services:
       ConnectionStrings__stockbridge: Host=postgres;Database=stockbridge;Username=postgres;Password=postgres
       Demo__SimulatorUrl: http://simulator:8080
       Demo__ErpUrl: http://erp:8080
+      Dashboard__DemoMode: "true"
     ports:
       - "8080:8080"
     depends_on:
@@ -45,6 +46,7 @@ services:
     environment:
       <<: *shared-secrets
       ConnectionStrings__stockbridge: Host=postgres;Database=stockbridge;Username=postgres;Password=postgres
+      Shopify__Mode: Demo
       Shopify__AdminBaseUrl: http://simulator:8080
       Erp__BaseUrl: http://erp:8080
     depends_on:
