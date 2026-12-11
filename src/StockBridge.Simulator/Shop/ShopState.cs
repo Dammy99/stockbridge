@@ -36,9 +36,10 @@ public sealed class ShopState(IOptions<SimulatorOptions> options, IHostEnvironme
             _idempotency.Clear();
             _subscriptions.Clear();
             _tokens.Clear();
-            _nextOrderId = 5_000_000_000;
+            var seed = clock.GetUtcNow().ToUnixTimeSeconds() % 10_000_000 * 1000;
+            _nextOrderId = 5_000_000_000_000 + seed;
             _nextOrderNumber = 1000;
-            _nextLineId = 6_000_000_000;
+            _nextLineId = 6_000_000_000_000 + seed;
             _nextBulkId = 0;
             _throttleAvailable = options.Value.ThrottleMaximum;
             _throttleObservedAt = clock.GetUtcNow();
