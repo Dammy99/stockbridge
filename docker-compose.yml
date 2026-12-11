@@ -1,0 +1,46 @@
+name: stockbridge
+
+x-dotnet-service: &dotnet-service
+  restart: unless-stopped
+  environment: &dotnet-env
+    ASPNETCORE_ENVIRONMENT: Development
+    ConnectionStrings__stockbridge: Host=postgres;Database=stockbridge;Username=postgres;Password=postgres
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    <<: *dotnet-service
+    build:
+      context: .
+      args:
+        PROJECT: StockBridge.Api
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  worker:
+    <<: *dotnet-service
+    build:
+      context: .
+      args:
+        PROJECT: StockBridge.Worker
+    depends_on:
+      api:
+        condition: service_started
+
+volumes:
+  postgres-data:

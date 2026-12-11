@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  workflow_dispatch:
+    inputs:
+      tests:
+        description: Test level to run
+        type: choice
+        options:
+          - unit
+          - integration
+          - full
+        default: unit
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build --no-restore --configuration Release
+
+      - name: Check formatting
+        run: dotnet format --no-restore --verify-no-changes
+
+      - name: Unit and architecture tests
+        run: >
+          dotnet test --no-build --configuration Release
+          --filter "Category=Unit|Category=Architecture"
+          --collect "XPlat Code Coverage" --results-directory TestResults --logger trx
+
+      - name: Integration tests
+        if: inputs.tests != 'unit'
+        run: >
+          dotnet test --no-build --configuration Release
+          --filter "Category=Integration"
+          --collect "XPlat Code Coverage" --results-directory TestResults --logger trx
+
+      - name: End-to-end and burst tests
+        if: inputs.tests == 'full'
+        run: >
+          dotnet test --no-build --configuration Release
+          --filter "Category=E2E|Category=Burst"
+          --results-directory TestResults --logger trx
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-${{ inputs.tests }}
+          path: TestResults
+          if-no-files-found: ignore

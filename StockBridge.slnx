@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/StockBridge.Api/StockBridge.Api.csproj" />
+    <Project Path="src/StockBridge.AppHost/StockBridge.AppHost.csproj" />
+    <Project Path="src/StockBridge.ServiceDefaults/StockBridge.ServiceDefaults.csproj" />
+    <Project Path="src/StockBridge.Worker/StockBridge.Worker.csproj" />
+  </Folder>
+  <Folder Name="/solution items/">
+    <File Path=".editorconfig" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="docker-compose.yml" />
+    <File Path="global.json" />
+  </Folder>
+</Solution>
