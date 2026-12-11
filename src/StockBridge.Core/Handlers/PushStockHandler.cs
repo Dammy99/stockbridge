@@ -35,6 +35,12 @@ public sealed partial class PushStockHandler(
             return;
         }
 
+        if (await db.Reservations.AnyAsync(r => r.Sku == command.Sku && r.ErpAppliedSequence == null && !r.IsCancelled, cancellationToken))
+        {
+            LogAwaitingErp(command.Sku);
+            return;
+        }
+
         var state = view.State;
         var expected = state.ShopifyAvailable
             ?? await shopify.GetAvailableAsync(mapping.InventoryItemId, cancellationToken)
@@ -90,6 +96,9 @@ public sealed partial class PushStockHandler(
 
     [LoggerMessage(Level = LogLevel.Debug, Message = "SKU {Sku} is not syncable or has no ERP stock yet; push skipped")]
     private partial void LogNotSyncable(string sku);
+
+    [LoggerMessage(Level = LogLevel.Debug, Message = "SKU {Sku} has orders not yet confirmed by the ERP; the confirmation pushes stock")]
+    private partial void LogAwaitingErp(string sku);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Shopify stock for {Sku} set from {From} to {To}")]
     private partial void LogWritten(string sku, int from, int to);

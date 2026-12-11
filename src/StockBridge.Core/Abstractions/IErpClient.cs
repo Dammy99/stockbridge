@@ -13,6 +13,9 @@ public sealed record ErpOrderRequest(string ExternalId, string Reference, IReadO
 
 public sealed record ErpOrderLineRequest(string Sku, int Quantity, decimal UnitPrice);
 
-public sealed record ErpOrderResult(string OrderId, string Status, long StockSequence);
+public sealed record ErpOrderResult(string OrderId, string Status, long StockSequence, IReadOnlyDictionary<string, long>? SkuSequences = null)
+{
+    public long SequenceFor(string sku) => SkuSequences?.GetValueOrDefault(sku) is { } sequence and > 0 ? sequence : StockSequence;
+}
 
 public sealed record ErpStockItem(string Sku, int Available, long Sequence, DateTimeOffset UpdatedAt);

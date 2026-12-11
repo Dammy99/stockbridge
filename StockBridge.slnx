@@ -12,6 +12,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/StockBridge.ArchitectureTests/StockBridge.ArchitectureTests.csproj" />
     <Project Path="tests/StockBridge.Core.Tests/StockBridge.Core.Tests.csproj" />
+    <Project Path="tests/StockBridge.IntegrationTests/StockBridge.IntegrationTests.csproj" />
   </Folder>
   <Folder Name="/solution items/">
     <File Path=".editorconfig" />

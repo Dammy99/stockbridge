@@ -37,8 +37,7 @@ public sealed class CreateErpOrderHandler(
         }
         catch (IntegrationException ex) when (!ex.IsTransient)
         {
-            order.MarkFailed(clock.GetUtcNow());
-            await db.SaveChangesAsync(cancellationToken);
+            await ReleaseFailedOrderAsync(order, message.CorrelationId, cancellationToken);
             throw;
         }
 
@@ -50,12 +49,28 @@ public sealed class CreateErpOrderHandler(
 
         foreach (var reservation in reservations)
         {
-            reservation.ConfirmApplied(result.StockSequence);
+            reservation.ConfirmApplied(result.SequenceFor(reservation.Sku));
         }
 
         foreach (var sku in order.Lines.Select(l => l.Sku).Distinct(StringComparer.Ordinal))
         {
             await queue.PushStockAsync(sku, message.CorrelationId, cancellationToken);
         }
+    }
+
+    private async Task ReleaseFailedOrderAsync(OrderSync order, string? correlationId, CancellationToken cancellationToken)
+    {
+        order.MarkFailed(clock.GetUtcNow());
+        var reservations = await db.Reservations
+            .Where(r => r.ShopifyOrderId == order.ShopifyOrderId)
+            .ToListAsync(cancellationToken);
+        db.Reservations.RemoveRange(reservations);
+
+        foreach (var sku in order.Lines.Select(l => l.Sku).Distinct(StringComparer.Ordinal))
+        {
+            await queue.PushStockAsync(sku, correlationId, cancellationToken);
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
     }
 }

@@ -102,12 +102,22 @@ public abstract partial class QueueProcessor<TMessage>(
             await db.SaveChangesAsync(cancellationToken);
 
             telemetry.Record(Kind.ToString(), name, fresh.Status.ToString().ToLowerInvariant(), null);
-            LogFailure(ex, Kind, id, name, fresh.Status, fresh.Attempts);
+            if (fresh.Status == MessageStatus.DeadLettered)
+            {
+                LogDeadLettered(ex, Kind, id, name, fresh.Attempts);
+            }
+            else
+            {
+                LogWillRetry(Kind, id, name, fresh.Status, fresh.Attempts, ex.Message);
+            }
         }
     }
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "{Kind} message {Id} ({Name}) failed; now {Status} after {Attempts} attempt(s)")]
-    private partial void LogFailure(Exception exception, QueueKind kind, long id, string name, MessageStatus status, int attempts);
+    [LoggerMessage(Level = LogLevel.Error, Message = "{Kind} message {Id} ({Name}) dead-lettered after {Attempts} attempt(s)")]
+    private partial void LogDeadLettered(Exception exception, QueueKind kind, long id, string name, int attempts);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "{Kind} message {Id} ({Name}) is {Status} after attempt {Attempts}: {Reason}")]
+    private partial void LogWillRetry(QueueKind kind, long id, string name, MessageStatus status, int attempts, string reason);
 }
 
 public sealed class InboxProcessor(

@@ -15,7 +15,7 @@ public sealed record CreateOrderRequest(string ExternalId, string Reference, IRe
 
 public sealed record CreateOrderLine(string Sku, int Quantity, decimal UnitPrice);
 
-public sealed record OrderResponse(string OrderId, string Status, long StockSequence);
+public sealed record OrderResponse(string OrderId, string Status, long StockSequence, IReadOnlyDictionary<string, long> SkuSequences);
 
 public sealed record FailModeRequest(FailureMode Mode);
 
@@ -112,10 +112,10 @@ public static class ErpEndpoints
                 return new OperationResult(StatusCodes.Status200OK, ToResponse(existing));
             }
 
-            long sequence = 0;
+            var skuSequences = new Dictionary<string, long>(StringComparer.Ordinal);
             foreach (var line in request.Lines)
             {
-                sequence = await ledger.AdjustAsync(line.Sku, -line.Quantity, ct);
+                skuSequences[line.Sku] = await ledger.AdjustAsync(line.Sku, -line.Quantity, ct);
             }
 
             var number = await db.NextOrderNumberAsync(ct);
@@ -126,7 +126,8 @@ public static class ErpEndpoints
                 Reference = request.Reference,
                 Status = SalesOrderStatus.Open,
                 CreatedAt = clock.GetUtcNow(),
-                StockSequence = sequence,
+                StockSequence = skuSequences.Values.Max(),
+                SkuSequences = skuSequences,
                 Lines = [.. request.Lines.Select(l => new SalesOrderLine { Sku = l.Sku, Quantity = l.Quantity, UnitPrice = l.UnitPrice })]
             };
 
@@ -156,20 +157,21 @@ public static class ErpEndpoints
                 return new OperationResult(StatusCodes.Status200OK, ToResponse(order));
             }
 
-            long sequence = order.StockSequence;
+            var skuSequences = new Dictionary<string, long>(StringComparer.Ordinal);
             foreach (var line in order.Lines)
             {
-                sequence = await ledger.AdjustAsync(line.Sku, line.Quantity, ct);
+                skuSequences[line.Sku] = await ledger.AdjustAsync(line.Sku, line.Quantity, ct);
             }
 
             order.Status = SalesOrderStatus.Cancelled;
             order.CancelledAt = clock.GetUtcNow();
-            order.StockSequence = sequence;
+            order.StockSequence = skuSequences.Values.Max();
+            order.SkuSequences = skuSequences;
             await db.SaveChangesAsync(ct);
             return new OperationResult(StatusCodes.Status200OK, ToResponse(order));
         }, cancellationToken);
 
     private static StockItemResponse ToResponse(StockItem item) => new(item.Sku, item.Available, item.Sequence, item.UpdatedAt);
 
-    private static OrderResponse ToResponse(SalesOrder order) => new(order.Id, order.Status.ToString(), order.StockSequence);
+    private static OrderResponse ToResponse(SalesOrder order) => new(order.Id, order.Status.ToString(), order.StockSequence, order.SkuSequences);
 }

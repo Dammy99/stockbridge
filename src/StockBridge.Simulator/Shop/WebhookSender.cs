@@ -19,8 +19,11 @@ public sealed partial class WebhookSender(
 
     private readonly Channel<WebhookDelivery> _queue = Channel.CreateUnbounded<WebhookDelivery>();
     private readonly ConcurrentQueue<WebhookDelivery> _history = new();
+    private int _pending;
 
     public IReadOnlyList<WebhookDelivery> History => [.. _history.Reverse()];
+
+    public int PendingCount => Volatile.Read(ref _pending);
 
     public WebhookDelivery Enqueue(string topic, object payload, bool validSignature = true)
     {
@@ -32,6 +35,7 @@ public sealed partial class WebhookSender(
             clock.GetUtcNow(),
             validSignature);
 
+        Interlocked.Increment(ref _pending);
         _queue.Writer.TryWrite(delivery);
         return delivery;
     }
@@ -45,6 +49,7 @@ public sealed partial class WebhookSender(
         }
 
         var copy = last with { StatusCode = null, DeliveredAt = null };
+        Interlocked.Increment(ref _pending);
         _queue.Writer.TryWrite(copy);
         return copy;
     }
@@ -56,7 +61,14 @@ public sealed partial class WebhookSender(
     {
         await foreach (var delivery in _queue.Reader.ReadAllAsync(stoppingToken))
         {
-            await DeliverAsync(delivery, stoppingToken);
+            try
+            {
+                await DeliverAsync(delivery, stoppingToken);
+            }
+            finally
+            {
+                Interlocked.Decrement(ref _pending);
+            }
         }
     }
 

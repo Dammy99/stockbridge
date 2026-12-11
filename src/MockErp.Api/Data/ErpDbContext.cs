@@ -1,4 +1,6 @@
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 
 namespace MockErp.Api.Data;
 
@@ -40,6 +42,15 @@ public sealed class ErpDbContext(DbContextOptions<ErpDbContext> options) : DbCon
             e.HasIndex(o => o.ExternalId).IsUnique();
             e.Property(o => o.Status).HasConversion<string>().HasMaxLength(16);
             e.OwnsMany(o => o.Lines, lines => lines.ToJson());
+            e.Property(o => o.SkuSequences)
+                .HasColumnType("jsonb")
+                .HasConversion(
+                    value => JsonSerializer.Serialize(value, JsonSerializerOptions.Default),
+                    json => JsonSerializer.Deserialize<Dictionary<string, long>>(json, JsonSerializerOptions.Default) ?? new(),
+                    new ValueComparer<Dictionary<string, long>>(
+                        (left, right) => left!.Count == right!.Count && !left.Except(right).Any(),
+                        value => value.Aggregate(0, (hash, pair) => HashCode.Combine(hash, pair.Key, pair.Value)),
+                        value => new Dictionary<string, long>(value)));
         });
 
         modelBuilder.Entity<IdempotencyRecord>(e =>
@@ -83,6 +94,7 @@ public sealed class SalesOrder
     public DateTimeOffset CreatedAt { get; init; }
     public DateTimeOffset? CancelledAt { get; set; }
     public long StockSequence { get; set; }
+    public Dictionary<string, long> SkuSequences { get; set; } = [];
     public List<SalesOrderLine> Lines { get; init; } = [];
 }
 
