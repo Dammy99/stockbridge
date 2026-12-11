@@ -1,0 +1,97 @@
+@page "/inventory"
+@inherits LiveComponent
+@inject DashboardQueries Queries
+
+<PageTitle>Inventory · StockBridge</PageTitle>
+
+<header class="page-header">
+    <div>
+        <h1>Inventory</h1>
+        <p class="muted">The ERP owns stock. Shopify gets ERP available minus orders the ERP has not confirmed yet.</p>
+    </div>
+</header>
+
+@if (_drifts is { Count: > 0 } drifts)
+{
+    <div class="panel warn-panel">
+        <div class="panel-header">
+            <h2>Open drifts</h2>
+            <a href="/jobs">Reconcile now to fix</a>
+        </div>
+        <table>
+            <thead><tr><th>SKU</th><th class="num">Expected</th><th class="num">Shopify</th><th class="num">Difference</th><th>Detected</th></tr></thead>
+            <tbody>
+                @foreach (var drift in drifts)
+                {
+                    <tr>
+                        <td class="mono">@drift.Sku</td>
+                        <td class="num">@drift.Expected</td>
+                        <td class="num">@drift.Actual</td>
+                        <td class="num">@((drift.Actual - drift.Expected).ToString("+0;-0", CultureInfo.InvariantCulture))</td>
+                        <td>@Format.Ago(drift.DetectedAt)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<div class="toolbar">
+    <input placeholder="Filter by SKU or product" @bind="_filter" @bind:event="oninput" />
+    <label class="check"><input type="checkbox" @bind="_problemsOnly" /> Only rows that need attention</label>
+</div>
+
+@if (_rows is { } rows)
+{
+    <div class="panel flush">
+        <table>
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>SKU</th>
+                    <th class="num">ERP</th>
+                    <th class="num">Reserved</th>
+                    <th class="num">Target</th>
+                    <th class="num">Shopify</th>
+                    <th>State</th>
+                    <th>Last synced</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Visible(rows))
+                {
+                    var (css, label) = Format.StockState(row.State);
+                    <tr>
+                        <td>@row.Product <span class="muted">@(row.Variant is "Default" or null ? "" : row.Variant)</span></td>
+                        <td class="mono">@(row.Sku ?? "—")</td>
+                        <td class="num">@Format.Number(row.ErpAvailable)</td>
+                        <td class="num">@(row.Reserved > 0 ? row.Reserved : "")</td>
+                        <td class="num">@Format.Number(row.Target)</td>
+                        <td class="num">@Format.Number(row.ShopifyAvailable)</td>
+                        <td><span class="@css" title="@row.Issue">@(row.Issue ?? label)</span></td>
+                        <td class="nowrap">@Format.Ago(row.LastSyncedAt)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    private IReadOnlyList<InventoryRow>? _rows;
+    private IReadOnlyList<DriftRow>? _drifts;
+    private string? _filter;
+    private bool _problemsOnly;
+
+    protected override async Task LoadAsync(CancellationToken cancellationToken)
+    {
+        _rows = await Queries.GetInventoryAsync(cancellationToken);
+        _drifts = await Queries.GetDriftsAsync(openOnly: true, cancellationToken);
+    }
+
+    private IEnumerable<InventoryRow> Visible(IEnumerable<InventoryRow> rows) =>
+        rows.Where(r => string.IsNullOrWhiteSpace(_filter)
+                || (r.Sku?.Contains(_filter, StringComparison.OrdinalIgnoreCase) ?? false)
+                || r.Product.Contains(_filter, StringComparison.OrdinalIgnoreCase))
+            .Where(r => !_problemsOnly || r.State is StockSyncState.Drift or StockSyncState.NotSyncable);
+}

@@ -1,0 +1,67 @@
+@page "/jobs"
+@inherits LiveComponent
+@inject DashboardQueries Queries
+@inject DashboardActions Actions
+
+<PageTitle>Jobs · StockBridge</PageTitle>
+
+<header class="page-header">
+    <div>
+        <h1>Jobs</h1>
+        <p class="muted">Bulk import of the catalog and reconciliation of stock and orders</p>
+    </div>
+    <div class="actions">
+        <button class="button" @onclick="() => RequestAsync(JobKind.Import)">Import catalog</button>
+        <button class="button primary" @onclick="() => RequestAsync(JobKind.Reconcile)">Reconcile now</button>
+    </div>
+</header>
+
+@if (_notice is not null)
+{
+    <p class="alert ok">@_notice</p>
+}
+
+@if (_jobs is { } jobs)
+{
+    <div class="panel flush">
+        <table>
+            <thead>
+                <tr><th>#</th><th>Job</th><th>Trigger</th><th>Status</th><th class="num">Objects</th><th>Started</th><th>Duration</th><th>Result</th></tr>
+            </thead>
+            <tbody>
+                @if (jobs.Count == 0)
+                {
+                    <tr><td colspan="8" class="empty">No jobs yet.</td></tr>
+                }
+                @foreach (var job in jobs)
+                {
+                    <tr>
+                        <td>@job.Id</td>
+                        <td>@job.Kind</td>
+                        <td>@job.Trigger</td>
+                        <td><span class="@Format.StatusClass(job.Status)">@job.Status</span></td>
+                        <td class="num">@Format.Number(job.ObjectCount)</td>
+                        <td class="nowrap">@Format.Ago(job.StartedAt ?? job.RequestedAt)</td>
+                        <td>@(job.Duration is { } d ? Format.Span(d) : "")</td>
+                        <td class="@(job.LastError is null ? "" : "error-text")">@(job.Summary ?? job.LastError)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    private IReadOnlyList<JobRow>? _jobs;
+    private string? _notice;
+
+    protected override async Task LoadAsync(CancellationToken cancellationToken) =>
+        _jobs = await Queries.GetJobsAsync(cancellationToken);
+
+    private async Task RequestAsync(JobKind kind)
+    {
+        var (run, created) = await Actions.RequestJobAsync(kind, CancellationToken.None);
+        _notice = created ? $"{kind} job #{run.Id} requested." : $"{kind} job #{run.Id} is already active.";
+        await RefreshAsync();
+    }
+}

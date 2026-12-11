@@ -1,0 +1,82 @@
+@page "/"
+@inherits LiveComponent
+@inject DashboardQueries Queries
+
+<PageTitle>Overview · StockBridge</PageTitle>
+
+<header class="page-header">
+    <div>
+        <h1>Overview</h1>
+        <p class="muted">Last 24 hours · updates live</p>
+    </div>
+</header>
+
+@if (_stats is { } stats)
+{
+    <section class="stats">
+        <StatCard Label="Events received" Value="@Format.Number(stats.EventsReceived)" Hint="@($"{Format.Number(stats.EventsProcessed)} processed")" />
+        <StatCard Label="Sync lag" Value="@Format.Seconds(stats.AverageLagSeconds)" Hint="@($"p95 {Format.Seconds(stats.P95LagSeconds)}")" />
+        <StatCard Label="Orders synced" Value="@Format.Number(stats.OrdersSynced)" />
+        <StatCard Label="Duplicates ignored" Value="@Format.Number(stats.DuplicatesIgnored)" />
+        <StatCard Label="Queue depth" Value="@Format.Number(stats.InboxDepth + stats.OutboxDepth)" Hint="@($"inbox {stats.InboxDepth} · outbox {stats.OutboxDepth}")" />
+        <StatCard Label="Dead letters" Value="@Format.Number(stats.DeadLetters)" Tone="@(stats.DeadLetters > 0 ? "bad" : null)" />
+        <StatCard Label="Open drifts" Value="@Format.Number(stats.OpenDrifts)" Tone="@(stats.OpenDrifts > 0 ? "warn" : null)" />
+        <StatCard Label="Flagged products" Value="@Format.Number(stats.FlaggedProducts)" Hint="missing or duplicate SKU" />
+    </section>
+
+    <section class="grid-2">
+        <div class="panel">
+            <div class="panel-header">
+                <h2>Recent failures</h2>
+                <a href="/events?status=DeadLettered">All dead letters</a>
+            </div>
+            @if (stats.RecentFailures.Count == 0)
+            {
+                <p class="empty">No failed messages. Everything that arrived has been delivered.</p>
+            }
+            else
+            {
+                <table>
+                    <thead><tr><th>Message</th><th>Error</th><th>When</th></tr></thead>
+                    <tbody>
+                        @foreach (var row in stats.RecentFailures)
+                        {
+                            <tr>
+                                <td><a href="@($"/events/{row.Queue}/{row.Id}")">@row.Name</a><div class="muted small">@row.AggregateKey</div></td>
+                                <td class="error-text">@row.LastError</td>
+                                <td class="nowrap">@Format.Ago(row.ProcessedAt)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <h2>Last reconciliation</h2>
+                <a href="/jobs">Jobs</a>
+            </div>
+            @if (stats.LastReconciliation is { } job)
+            {
+                <p><span class="@Format.StatusClass(job.Status)">@job.Status</span> <span class="muted">@Format.Ago(job.FinishedAt)</span></p>
+                <p>@(job.Summary ?? job.LastError)</p>
+            }
+            else
+            {
+                <p class="empty">No reconciliation has run yet.</p>
+            }
+        </div>
+    </section>
+}
+else
+{
+    <p class="muted">Loading…</p>
+}
+
+@code {
+    private OverviewStats? _stats;
+
+    protected override async Task LoadAsync(CancellationToken cancellationToken) =>
+        _stats = await Queries.GetOverviewAsync(cancellationToken);
+}

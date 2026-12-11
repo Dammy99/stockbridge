@@ -1,0 +1,76 @@
+@page "/analytics"
+@inherits LiveComponent
+@inject DashboardQueries Queries
+
+<PageTitle>Analytics · StockBridge</PageTitle>
+
+<header class="page-header">
+    <div>
+        <h1>Analytics</h1>
+        <p class="muted">Synced orders, excluding cancellations</p>
+    </div>
+</header>
+
+@if (_report is { } report)
+{
+    <section class="stats">
+        <StatCard Label="Orders" Value="@Format.Number(report.Orders)" Hint="@($"{report.CancelledOrders} cancelled")" />
+        <StatCard Label="Revenue" Value="@Format.Money(report.Revenue, report.Currency)" />
+        <StatCard Label="Products sold" Value="@Format.Number(report.Abc.Count)" />
+        <StatCard Label="Class A products" Value="@Format.Number(report.Abc.Count(i => i.Class == 'A'))" Hint="bring 80% of revenue" />
+    </section>
+
+    @if (report.TopProducts.Count == 0)
+    {
+        <p class="empty">No orders yet. Place a few from the demo controls.</p>
+    }
+    else
+    {
+        <section class="grid-2">
+            <div class="panel">
+                <h2>Top 10 products by revenue</h2>
+                <div class="bars">
+                    @{ var max = report.TopProducts.Max(p => p.Revenue); }
+                    @foreach (var product in report.TopProducts)
+                    {
+                        <div class="bar-row">
+                            <span class="bar-label" title="@product.Title">@product.Title</span>
+                            <span class="bar-track"><span class="bar-fill" style="width: @Width(product.Revenue, max)"></span></span>
+                            <span class="bar-value">@Format.Money(product.Revenue, report.Currency)</span>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>ABC analysis</h2>
+                <p class="muted small">A: products that make the first 80% of revenue · B: the next 15% · C: the rest</p>
+                <table>
+                    <thead><tr><th>Class</th><th>SKU</th><th class="num">Units</th><th class="num">Share</th><th class="num">Cumulative</th></tr></thead>
+                    <tbody>
+                        @foreach (var item in report.Abc)
+                        {
+                            <tr>
+                                <td><span class="abc abc-@item.Class">@item.Class</span></td>
+                                <td class="mono" title="@item.Product.Title">@item.Product.Sku</td>
+                                <td class="num">@item.Product.UnitsSold</td>
+                                <td class="num">@Format.Percent(item.Share)</td>
+                                <td class="num">@Format.Percent(item.CumulativeShare)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    }
+}
+
+@code {
+    private AnalyticsReport? _report;
+
+    protected override async Task LoadAsync(CancellationToken cancellationToken) =>
+        _report = await Queries.GetAnalyticsAsync(cancellationToken);
+
+    private static string Width(decimal value, decimal max) =>
+        string.Create(CultureInfo.InvariantCulture, $"{(max == 0 ? 0 : value / max * 100):0.#}%");
+}

@@ -1,0 +1,153 @@
+@page "/events"
+@inherits LiveComponent
+@inject DashboardQueries Queries
+@inject DashboardActions Actions
+@inject NavigationManager Navigation
+
+<PageTitle>Events · StockBridge</PageTitle>
+
+<header class="page-header">
+    <div>
+        <h1>Events</h1>
+        <p class="muted">Inbox holds what arrived, outbox holds what StockBridge sends</p>
+    </div>
+    @if (Status == MessageStatus.DeadLettered && _page is { Total: > 0 })
+    {
+        <button class="button" @onclick="RetryAllAsync">Retry all dead letters</button>
+    }
+</header>
+
+<div class="toolbar">
+    <div class="tabs">
+        <button class="@(Queue == QueueName.Inbox ? "tab active" : "tab")" @onclick="() => SetQueue(QueueName.Inbox)">Inbox</button>
+        <button class="@(Queue == QueueName.Outbox ? "tab active" : "tab")" @onclick="() => SetQueue(QueueName.Outbox)">Outbox</button>
+    </div>
+
+    <select @onchange="OnStatusChanged" value="@(Status?.ToString() ?? "")">
+        <option value="">All statuses</option>
+        @foreach (var status in Enum.GetValues<MessageStatus>())
+        {
+            <option value="@status">@Format.Label(status)</option>
+        }
+    </select>
+
+    <input placeholder="Search topic, aggregate or id" @bind="Search" @bind:event="oninput" @bind:after="ApplySearchAsync" />
+</div>
+
+@if (_notice is not null)
+{
+    <p class="alert ok">@_notice</p>
+}
+
+@if (_page is { } current)
+{
+    <div class="panel flush">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>@(Queue == QueueName.Inbox ? "Source" : "Target")</th>
+                    <th>@(Queue == QueueName.Inbox ? "Topic" : "Type")</th>
+                    <th>Aggregate</th>
+                    <th>Status</th>
+                    <th class="num">Attempts</th>
+                    @if (Queue == QueueName.Inbox)
+                    {
+                        <th class="num">Duplicates</th>
+                    }
+                    <th>Received</th>
+                    <th>Last error</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (current.Items.Count == 0)
+                {
+                    <tr><td colspan="9" class="empty">No messages match.</td></tr>
+                }
+                @foreach (var row in current.Items)
+                {
+                    <tr class="clickable" @onclick="() => Navigation.NavigateTo(Link(row))">
+                        <td><a href="@Link(row)">@row.Id</a></td>
+                        <td>@row.Source</td>
+                        <td class="mono">@row.Name</td>
+                        <td class="mono">@row.AggregateKey</td>
+                        <td><span class="@Format.StatusClass(row.Status)">@Format.Label(row.Status)</span></td>
+                        <td class="num">@row.Attempts</td>
+                        @if (Queue == QueueName.Inbox)
+                        {
+                            <td class="num">@(row.Duplicates > 0 ? row.Duplicates : "")</td>
+                        }
+                        <td class="nowrap">@Format.Ago(row.CreatedAt)</td>
+                        <td class="error-text truncate">@row.LastError</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="pager">
+        <button class="button" disabled="@(PageNumber <= 1)" @onclick="() => GoToAsync(PageNumber - 1)">Previous</button>
+        <span class="muted">Page @(current.Page) of @(current.Pages) · @(current.Total) messages</span>
+        <button class="button" disabled="@(PageNumber >= current.Pages)" @onclick="() => GoToAsync(PageNumber + 1)">Next</button>
+    </div>
+}
+
+@code {
+    private PagedResult<EventRow>? _page;
+    private string? _notice;
+
+    [SupplyParameterFromQuery(Name = "queue")]
+    public string? QueueParameter { get; set; }
+
+    [SupplyParameterFromQuery(Name = "status")]
+    public string? StatusParameter { get; set; }
+
+    private QueueName Queue { get; set; }
+    private MessageStatus? Status { get; set; }
+    private string? Search { get; set; }
+    private int PageNumber { get; set; } = 1;
+
+    protected override void OnParametersSet()
+    {
+        Queue = Enum.TryParse<QueueName>(QueueParameter, true, out var queue) ? queue : QueueName.Inbox;
+        Status = Enum.TryParse<MessageStatus>(StatusParameter, true, out var status) ? status : null;
+    }
+
+    protected override async Task LoadAsync(CancellationToken cancellationToken) =>
+        _page = await Queries.GetEventsAsync(new EventFilter(Queue, Status, Search, PageNumber), cancellationToken);
+
+    private static string Link(EventRow row) => $"/events/{row.Queue}/{row.Id}";
+
+    private async Task SetQueue(QueueName queue)
+    {
+        Queue = queue;
+        PageNumber = 1;
+        await RefreshAsync();
+    }
+
+    private async Task OnStatusChanged(ChangeEventArgs args)
+    {
+        Status = Enum.TryParse<MessageStatus>(args.Value?.ToString(), out var status) ? status : null;
+        PageNumber = 1;
+        await RefreshAsync();
+    }
+
+    private async Task ApplySearchAsync()
+    {
+        PageNumber = 1;
+        await RefreshAsync();
+    }
+
+    private async Task GoToAsync(int page)
+    {
+        PageNumber = page;
+        await RefreshAsync();
+    }
+
+    private async Task RetryAllAsync()
+    {
+        var count = await Actions.RetryAllDeadLettersAsync(Queue, CancellationToken.None);
+        _notice = $"{count} message(s) requeued.";
+        await RefreshAsync();
+    }
+}

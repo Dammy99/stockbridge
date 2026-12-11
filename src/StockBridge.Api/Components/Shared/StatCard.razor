@@ -1,0 +1,22 @@
+<div class="stat @Tone">
+    <span class="stat-label">@Label</span>
+    <span class="stat-value">@Value</span>
+    @if (!string.IsNullOrEmpty(Hint))
+    {
+        <span class="stat-hint">@Hint</span>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public string Value { get; set; } = string.Empty;
+
+    [Parameter]
+    public string? Hint { get; set; }
+
+    [Parameter]
+    public string? Tone { get; set; }
+}

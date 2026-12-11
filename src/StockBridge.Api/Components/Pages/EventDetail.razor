@@ -1,0 +1,104 @@
+@page "/events/{Queue}/{Id:long}"
+@inherits LiveComponent
+@inject DashboardQueries Queries
+@inject DashboardActions Actions
+
+<PageTitle>Event @Id · StockBridge</PageTitle>
+
+<header class="page-header">
+    <div>
+        <a href="/events?queue=@Queue" class="muted">← Events</a>
+        <h1>@(_details?.Row.Name ?? "Event") <span class="muted">#@Id</span></h1>
+    </div>
+    @if (_details is { CanRetry: true })
+    {
+        <button class="button primary" @onclick="RetryAsync">Retry now</button>
+    }
+</header>
+
+@if (_notice is not null)
+{
+    <p class="alert ok">@_notice</p>
+}
+
+@if (_details is { } details)
+{
+    <section class="grid-2">
+        <div class="panel">
+            <dl class="facts">
+                <dt>Status</dt>
+                <dd><span class="@Format.StatusClass(details.Row.Status)">@Format.Label(details.Row.Status)</span></dd>
+                <dt>@(details.Row.Queue == QueueName.Inbox ? "Source" : "Target")</dt>
+                <dd>@details.Row.Source</dd>
+                <dt>Aggregate</dt>
+                <dd class="mono">@details.Row.AggregateKey</dd>
+                <dt>Attempts</dt>
+                <dd>@details.Row.Attempts</dd>
+                @if (details.Row.Duplicates > 0)
+                {
+                    <dt>Duplicate deliveries</dt>
+                    <dd>@details.Row.Duplicates (acknowledged, not processed)</dd>
+                }
+                <dt>Received</dt>
+                <dd>@Format.Timestamp(details.Row.CreatedAt)</dd>
+                <dt>Completed</dt>
+                <dd>@Format.Timestamp(details.Row.ProcessedAt)</dd>
+                @if (details.Row.Status is MessageStatus.Pending or MessageStatus.Parked)
+                {
+                    <dt>Next attempt</dt>
+                    <dd>@Format.Ago(details.Row.NextAttemptAt)</dd>
+                }
+                @if (details.DeliveryId is not null)
+                {
+                    <dt>Delivery id</dt>
+                    <dd class="mono">@details.DeliveryId</dd>
+                }
+                @if (details.IdempotencyKey is not null)
+                {
+                    <dt>Idempotency key</dt>
+                    <dd class="mono">@details.IdempotencyKey</dd>
+                }
+                <dt>Correlation id</dt>
+                <dd class="mono">@details.CorrelationId</dd>
+            </dl>
+            @if (details.Row.LastError is not null)
+            {
+                <h3>Last error</h3>
+                <p class="error-text">@details.Row.LastError</p>
+            }
+        </div>
+
+        <div class="panel">
+            <h3>Payload</h3>
+            <pre class="code">@Format.Json(details.Payload)</pre>
+        </div>
+    </section>
+}
+else if (Loaded)
+{
+    <p class="empty">This message does not exist.</p>
+}
+
+@code {
+    private EventDetails? _details;
+    private string? _notice;
+
+    [Parameter]
+    public string Queue { get; set; } = nameof(QueueName.Inbox);
+
+    [Parameter]
+    public long Id { get; set; }
+
+    private QueueName QueueName => Enum.TryParse<QueueName>(Queue, true, out var queue) ? queue : QueueName.Inbox;
+
+    protected override async Task LoadAsync(CancellationToken cancellationToken) =>
+        _details = await Queries.GetEventAsync(QueueName, Id, cancellationToken);
+
+    private async Task RetryAsync()
+    {
+        _notice = await Actions.RetryAsync(QueueName, Id, CancellationToken.None)
+            ? "Requeued. The worker picks it up within a second."
+            : "The message is already being processed or done.";
+        await RefreshAsync();
+    }
+}

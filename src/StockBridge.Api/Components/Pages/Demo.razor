@@ -1,0 +1,105 @@
+@page "/demo"
+@inject DemoClient DemoApi
+@inject Microsoft.Extensions.Options.IOptions<DemoOptions> Options
+
+<PageTitle>Demo controls · StockBridge</PageTitle>
+
+<header class="page-header">
+    <div>
+        <h1>Demo controls</h1>
+        <p class="muted">Drive the Shopify simulator and the mock ERP, then watch the other pages react.</p>
+    </div>
+</header>
+
+@if (!Options.Value.IsEnabled)
+{
+    <p class="alert warn">Demo mode is off. Set <code>Demo:SimulatorUrl</code> and <code>Demo:ErpUrl</code> to enable these controls.</p>
+    return;
+}
+
+@if (_result is { } result)
+{
+    <p class="alert @(result.Success ? "ok" : "bad")">@result.Message</p>
+}
+
+<section class="grid-2">
+    <div class="panel">
+        <h2>Shopify store</h2>
+        <div class="button-grid">
+            <button class="button primary" disabled="@_busy" @onclick="() => RunAsync(ct => DemoApi.PlaceOrderAsync(false, ct))">New order</button>
+            <button class="button" disabled="@_busy" @onclick="() => RunAsync(DemoApi.CancelLatestOrderAsync)">Cancel latest order</button>
+            <button class="button" disabled="@_busy" @onclick="() => RunAsync(ct => DemoApi.AdjustShopifyStockAsync(_sku, -5, ct))">Admin stock change −5</button>
+            <button class="button" disabled="@_busy" @onclick="() => RunAsync(DemoApi.DuplicateWebhookAsync)">Duplicate last webhook</button>
+            <button class="button" disabled="@_busy" @onclick="() => RunAsync(DemoApi.BadSignatureAsync)">Forged signature</button>
+            <button class="button" disabled="@_busy" @onclick="() => RunAsync(DemoApi.OutOfOrderAsync)">Cancel before create</button>
+            <button class="button" disabled="@_busy" @onclick="() => RunAsync(ct => DemoApi.PlaceOrderAsync(true, ct))">Order with lost webhook</button>
+            <button class="button" disabled="@_busy" @onclick="() => RunAsync(DemoApi.TouchProductsAsync)">Send products/update</button>
+            <button class="button warn" disabled="@_busy" @onclick="() => RunAsync(ct => DemoApi.BurstAsync(500, 60, ct))">Burst: 500 orders / 60 s</button>
+        </div>
+        <label class="inline">
+            SKU for stock actions
+            <select @bind="_sku">
+                @foreach (var sku in Skus)
+                {
+                    <option value="@sku">@sku</option>
+                }
+            </select>
+        </label>
+    </div>
+
+    <div class="panel">
+        <h2>ERP</h2>
+        <p>Failure mode: <strong>@_erpMode</strong></p>
+        <div class="button-grid">
+            @foreach (var mode in Modes)
+            {
+                <button class="@(mode == _erpMode ? "button primary" : "button")" disabled="@_busy" @onclick="() => SetModeAsync(mode)">@mode</button>
+            }
+        </div>
+        <p class="muted small">Unavailable: 503 and no stock events · Error500: every call fails · Timeout: work is done, the response comes 15 s late · Slow: 2 s delay</p>
+
+        <h3>Change ERP stock</h3>
+        <div class="inline-form">
+            <input type="number" min="0" @bind="_erpStock" />
+            <button class="button" disabled="@_busy" @onclick="() => RunAsync(ct => DemoApi.SetErpStockAsync(_sku, _erpStock, ct))">Set @_sku</button>
+        </div>
+    </div>
+</section>
+
+@code {
+    private static readonly string[] Modes = ["Off", "Unavailable", "Error500", "Timeout", "Slow"];
+    private static readonly string[] Skus = ["ECS", "PHL4", "CWF", "RDP22-BLACK", "SSJ-M", "TRS-42", "BCT2", "GTP-PAIR"];
+
+    private DemoResult? _result;
+    private string _erpMode = "…";
+    private string _sku = Skus[0];
+    private int _erpStock = 50;
+    private bool _busy;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Options.Value.IsEnabled)
+        {
+            _erpMode = await DemoApi.GetErpModeAsync(CancellationToken.None);
+        }
+    }
+
+    private async Task RunAsync(Func<CancellationToken, Task<DemoResult>> action)
+    {
+        _busy = true;
+        try
+        {
+            _result = await action(CancellationToken.None);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task SetModeAsync(string mode)
+    {
+        await RunAsync(ct => DemoApi.SetErpModeAsync(mode, ct));
+        _erpMode = await DemoApi.GetErpModeAsync(CancellationToken.None);
+    }
+}

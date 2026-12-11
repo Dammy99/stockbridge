@@ -155,7 +155,7 @@ public sealed class ShopState(IOptions<SimulatorOptions> options, IHostEnvironme
                 variant.Available -= quantity;
                 variant.UpdatedAt = now;
                 changes.Add(new StockChange(variant, before, variant.Available));
-                orderLines.Add(new ShopOrderLine(++_nextLineId, variant.Id, variant.InventoryItemId, variant.Sku, TitleOf(variant), quantity, variant.Price));
+                orderLines.Add(new ShopOrderLine(++_nextLineId, variant.Id, variant.InventoryItemId, variant.Sku, LineTitle(variant), quantity, variant.Price));
             }
 
             var order = new ShopOrder
@@ -316,7 +316,11 @@ public sealed class ShopState(IOptions<SimulatorOptions> options, IHostEnvironme
         }
     }
 
-    public static string TitleOf(ShopVariant variant) => variant.Title == "Default" ? variant.Sku ?? "Item" : variant.Title;
+    private string LineTitle(ShopVariant variant)
+    {
+        var product = _products.First(p => p.Id == variant.ProductId).Title;
+        return variant.Title == "Default" ? product : $"{product} / {variant.Title}";
+    }
 
     private void LoadCatalog()
     {

@@ -27,6 +27,7 @@ public sealed class SyncEnvironment : IAsyncLifetime
     public const string ShopifySecret = "test-shopify-secret";
     public const string ErpSecret = "test-erp-secret";
     public const string ClientId = "test-client-id";
+    public const string ApiKey = "test-api-key";
 
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:17-alpine").Build();
 
@@ -55,7 +56,8 @@ public sealed class SyncEnvironment : IAsyncLifetime
             .UseEnvironment("Testing")
             .UseSetting("ConnectionStrings:stockbridge", StockBridgeConnectionString)
             .UseSetting("Shopify:ClientSecret", ShopifySecret)
-            .UseSetting("Erp:WebhookSecret", ErpSecret));
+            .UseSetting("Erp:WebhookSecret", ErpSecret)
+            .UseSetting("Dashboard:ApiKey", ApiKey));
         ApiClient = Api.CreateClient();
 
         Erp = new WebApplicationFactory<StockLedger>().WithWebHostBuilder(web => web

@@ -1,0 +1,44 @@
+@inherits LayoutComponentBase
+@inject Microsoft.Extensions.Options.IOptions<DemoOptions> Demo
+
+<div class="shell">
+    <aside class="sidebar">
+        <a class="brand" href="/">
+            <span class="brand-mark">SB</span>
+            <span>
+                <strong>StockBridge</strong>
+                <small>Shopify ⇄ ERP sync</small>
+            </span>
+        </a>
+
+        <nav>
+            <NavLink href="/" Match="NavLinkMatch.All">Overview</NavLink>
+            <NavLink href="/events">Events</NavLink>
+            <NavLink href="/inventory">Inventory</NavLink>
+            <NavLink href="/analytics">Analytics</NavLink>
+            <NavLink href="/jobs">Jobs</NavLink>
+            @if (Demo.Value.IsEnabled)
+            {
+                <NavLink href="/demo" class="nav-demo">Demo controls</NavLink>
+            }
+        </nav>
+
+        <div class="sidebar-footer">
+            <AuthorizeView>
+                <span class="muted">Signed in as <strong>@context.User.Identity?.Name</strong></span>
+            </AuthorizeView>
+            <form method="post" action="/auth/logout" data-enhance="false">
+                <AntiforgeryToken />
+                <button class="link-button" type="submit">Sign out</button>
+            </form>
+        </div>
+    </aside>
+
+    <main class="content">
+        @Body
+    </main>
+</div>
+
+<div id="blazor-error-ui" data-nosnippet>
+    Something went wrong. <a href="" class="reload">Reload</a>
+</div>
