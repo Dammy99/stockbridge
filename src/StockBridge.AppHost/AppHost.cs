@@ -24,7 +24,7 @@ var simulator = builder.AddDotnetProject("simulator", "../StockBridge.Simulator/
     .WithEnvironment("Simulator__WebhookUrl", ReferenceExpression.Create($"{apiEndpoint}/webhooks/shopify"))
     .WithHttpHealthCheck("/health");
 
-var erp = builder.AddDotnetProject("erp", "../MockErp.Api/MockErp.Api.csproj")
+var erp = builder.AddDotnetProject("mock-erp", "../MockErp.Api/MockErp.Api.csproj")
     .WithReference(erpDatabase)
     .WaitFor(erpDatabase)
     .WithEnvironment("Erp__WebhookSecret", ErpWebhookSecret)

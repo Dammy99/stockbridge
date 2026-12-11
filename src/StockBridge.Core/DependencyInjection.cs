@@ -19,6 +19,12 @@ public static class DependencyInjection
         services.AddScoped<SyncQueue>();
         services.AddScoped<StockService>();
         services.AddScoped<MappingService>();
+
+        return services;
+    }
+
+    public static IServiceCollection AddStockBridgeHandlers(this IServiceCollection services)
+    {
         services.AddScoped<CatalogExport>();
 
         services.AddScoped<IInboxHandler, OrderCreatedHandler>();

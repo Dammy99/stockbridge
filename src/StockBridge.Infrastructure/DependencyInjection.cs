@@ -76,6 +76,7 @@ public static class DependencyInjection
     public static IHostApplicationBuilder AddStockBridgeProcessing(this IHostApplicationBuilder builder)
     {
         var services = builder.Services;
+        services.AddStockBridgeHandlers();
         services.AddSingleton<SyncTelemetry>();
         services.AddSingleton<QueueClaimer>();
         services.AddSingleton<InboxProcessor>();
