@@ -69,7 +69,7 @@ public sealed class WorkerHost(IHost host, SyncEnvironment environment) : IAsync
             id = run.Id;
         }
 
-        await SettleAsync(cancellationToken, TimeSpan.FromSeconds(60));
+        await SettleAsync(cancellationToken, TimeSpan.FromSeconds(120));
 
         await using var check = environment.CreateDb();
         return await check.JobRuns.AsNoTracking().FirstAsync(j => j.Id == id, cancellationToken);

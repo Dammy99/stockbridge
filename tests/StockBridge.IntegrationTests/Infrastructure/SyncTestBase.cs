@@ -62,6 +62,21 @@ public abstract class SyncTestBase(SyncEnvironment environment) : IAsyncLifetime
     protected Task<List<OutboxMessage>> OutboxAsync() =>
         QueryAsync(db => db.OutboxMessages.AsNoTracking().OrderBy(m => m.Id).ToListAsync(Ct));
 
+    protected async Task<bool> RunUntilAsync(Func<Task<bool>> condition, TimeSpan? timeout = null)
+    {
+        var deadline = DateTimeOffset.UtcNow + (timeout ?? TimeSpan.FromSeconds(10));
+        while (DateTimeOffset.UtcNow < deadline)
+        {
+            await Env.Worker.RunForAsync(TimeSpan.FromMilliseconds(100), Ct);
+            if (await condition())
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     protected static string Describe<T>(IEnumerable<T> items) =>
         JsonSerializer.Serialize(items, new JsonSerializerOptions { WriteIndented = true });
 }

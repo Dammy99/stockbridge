@@ -15,6 +15,8 @@ public sealed class StockBridgeDbContext(DbContextOptions<StockBridgeDbContext> 
     public DbSet<StockDrift> StockDrifts => Set<StockDrift>();
     public DbSet<JobRun> JobRuns => Set<JobRun>();
 
+    public void ClearTracking() => ChangeTracker.Clear();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder) =>
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(StockBridgeDbContext).Assembly);
 

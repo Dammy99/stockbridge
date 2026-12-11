@@ -15,4 +15,6 @@ public interface IStockBridgeDb
     DbSet<JobRun> JobRuns { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+
+    void ClearTracking();
 }

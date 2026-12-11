@@ -33,6 +33,18 @@ public static class SimulationEndpoints
         group.MapPost("/orders/{id:long}/cancel", (long id, ShopOperations shop) =>
             shop.CancelOrder(id) is { } order ? Results.Ok(Summary(order)) : Results.NotFound());
 
+        group.MapPost("/orders/{id:long}/deliver", (long id, ShopOperations shop, ShopState state) =>
+        {
+            var order = state.FindOrder(id);
+            if (order is null)
+            {
+                return Results.NotFound();
+            }
+
+            shop.DeliverOrderCreated(order);
+            return Results.Ok(Summary(order));
+        });
+
         group.MapPost("/orders/out-of-order", async (ShopOperations shop, ShopState state, CancellationToken ct) =>
         {
             var order = shop.PlaceOrder(null, deliverCreate: false);

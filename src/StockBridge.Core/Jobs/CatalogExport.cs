@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using StockBridge.Core.Abstractions;
 using StockBridge.Core.Catalog;
 using StockBridge.Core.Domain;
@@ -48,6 +49,8 @@ public sealed class CatalogExport(
                 total += await ApplyBatchAsync(batch, available, cancellationToken);
                 run.ReportProgress(total);
                 await db.SaveChangesAsync(cancellationToken);
+                db.ClearTracking();
+                db.JobRuns.Attach(run);
                 batch.Clear();
             }
         }
@@ -75,6 +78,8 @@ public sealed class CatalogExport(
 
         var now = clock.GetUtcNow();
         var quantities = batch.ToDictionary(v => v.VariantId, v => v.Available);
+        var skus = updated.Where(m => m.Sku is not null).Select(m => m.Sku!).Distinct().ToList();
+        await db.StockStates.Where(s => skus.Contains(s.Sku)).LoadAsync(cancellationToken);
         foreach (var mapping in updated.Where(m => m.IsSyncable && m.Sku is not null))
         {
             if (quantities.GetValueOrDefault(mapping.ShopifyVariantId) is not { } quantity)
