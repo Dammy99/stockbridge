@@ -7,7 +7,11 @@ namespace StockBridge.Api.Components.Shared;
 
 public static class Format
 {
-    private static readonly JsonSerializerOptions Indented = new() { WriteIndented = true };
+    private static readonly JsonSerializerOptions Indented = new()
+    {
+        WriteIndented = true,
+        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+    };
 
     public static string Ago(DateTimeOffset? value)
     {

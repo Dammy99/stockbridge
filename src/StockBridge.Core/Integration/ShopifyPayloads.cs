@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json.Serialization;
 
 namespace StockBridge.Core.Integration;
 
@@ -12,6 +13,7 @@ public sealed record ShopifyOrderPayload(
     string? TotalPrice,
     IReadOnlyList<ShopifyLineItemPayload> LineItems)
 {
+    [JsonIgnore]
     public decimal TotalAmount => ParseMoney(TotalPrice);
 
     internal static decimal ParseMoney(string? value) =>
@@ -20,6 +22,7 @@ public sealed record ShopifyOrderPayload(
 
 public sealed record ShopifyLineItemPayload(long? Id, string? Sku, string? Title, int Quantity, string? Price, long? VariantId)
 {
+    [JsonIgnore]
     public decimal UnitPrice => ShopifyOrderPayload.ParseMoney(Price);
 }
 

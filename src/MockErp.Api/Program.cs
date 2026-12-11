@@ -17,6 +17,7 @@ builder.Services.AddPooledDbContextFactory<ErpDbContext>(options =>
 builder.Services.AddScoped(sp => sp.GetRequiredService<IDbContextFactory<ErpDbContext>>().CreateDbContext());
 builder.Services.AddOpenTelemetry().WithTracing(tracing => tracing.AddNpgsql());
 
+builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()));
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<FailModeState>();
 builder.Services.AddSingleton<Idempotency>();
