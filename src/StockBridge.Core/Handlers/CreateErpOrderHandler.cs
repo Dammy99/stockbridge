@@ -3,6 +3,7 @@ using StockBridge.Core.Abstractions;
 using StockBridge.Core.Domain;
 using StockBridge.Core.Integration;
 using StockBridge.Core.Messaging;
+using StockBridge.Core.Stock;
 
 namespace StockBridge.Core.Handlers;
 
@@ -10,6 +11,7 @@ public sealed class CreateErpOrderHandler(
     IStockBridgeDb db,
     IErpClient erp,
     SyncQueue queue,
+    StockService stock,
     TimeProvider clock) : IOutboxHandler
 {
     public string Type => OutboxTypes.CreateErpOrder;
@@ -54,6 +56,8 @@ public sealed class CreateErpOrderHandler(
 
         foreach (var sku in order.Lines.Select(l => l.Sku).Distinct(StringComparer.Ordinal))
         {
+            var state = await stock.GetOrCreateStateAsync(sku, cancellationToken);
+            await stock.ReleaseReflectedReservationsAsync(state, cancellationToken);
             await queue.PushStockAsync(sku, message.CorrelationId, cancellationToken);
         }
     }
