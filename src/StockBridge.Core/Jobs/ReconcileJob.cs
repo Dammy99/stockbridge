@@ -28,9 +28,10 @@ public sealed class ReconcileJob(
     {
         var correlationId = $"reconcile-{run.Id}";
         var exported = await export.RunAsync(run, cancellationToken);
+        var recoveredOrders = await RecoverOrdersAsync(run, cancellationToken);
+        await db.SaveChangesAsync(cancellationToken);
         var erpUpdated = await RefreshErpStockAsync(cancellationToken);
         var (drifts, pushes) = await CompareStockAsync(exported.ShopifyAvailableBySku, correlationId, cancellationToken);
-        var recoveredOrders = await RecoverOrdersAsync(run, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
 
         return string.Create(
