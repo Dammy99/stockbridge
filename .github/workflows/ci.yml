@@ -46,23 +46,26 @@ jobs:
 
       - name: Unit and architecture tests
         run: >
-          dotnet test --no-build --configuration Release
-          --filter "Category=Unit|Category=Architecture"
-          --collect "XPlat Code Coverage" --results-directory TestResults --logger trx
+          dotnet test --solution StockBridge.slnx --no-build --configuration Release
+          --filter-trait "Category=Unit" --filter-trait "Category=Architecture"
+          --ignore-exit-code 8 --report-trx --coverage --coverage-output-format cobertura
+          --results-directory TestResults
 
       - name: Integration tests
         if: inputs.tests != 'unit'
         run: >
-          dotnet test --no-build --configuration Release
-          --filter "Category=Integration"
-          --collect "XPlat Code Coverage" --results-directory TestResults --logger trx
+          dotnet test --solution StockBridge.slnx --no-build --configuration Release
+          --filter-trait "Category=Integration"
+          --ignore-exit-code 8 --report-trx --coverage --coverage-output-format cobertura
+          --results-directory TestResults
 
       - name: End-to-end and burst tests
         if: inputs.tests == 'full'
         run: >
-          dotnet test --no-build --configuration Release
-          --filter "Category=E2E|Category=Burst"
-          --results-directory TestResults --logger trx
+          dotnet test --solution StockBridge.slnx --no-build --configuration Release
+          --filter-trait "Category=E2E" --filter-trait "Category=Burst"
+          --ignore-exit-code 8 --report-trx
+          --results-directory TestResults
 
       - name: Upload test results
         if: always()

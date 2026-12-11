@@ -1,6 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Scalar.AspNetCore" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\StockBridge.Infrastructure\StockBridge.Infrastructure.csproj" />
     <ProjectReference Include="..\StockBridge.ServiceDefaults\StockBridge.ServiceDefaults.csproj" />
   </ItemGroup>
 
