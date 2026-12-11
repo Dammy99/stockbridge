@@ -1,8 +1,10 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/MockErp.Api/MockErp.Api.csproj" />
     <Project Path="src/StockBridge.Api/StockBridge.Api.csproj" />
     <Project Path="src/StockBridge.AppHost/StockBridge.AppHost.csproj" />
     <Project Path="src/StockBridge.ServiceDefaults/StockBridge.ServiceDefaults.csproj" />
+    <Project Path="src/StockBridge.Simulator/StockBridge.Simulator.csproj" />
     <Project Path="src/StockBridge.Worker/StockBridge.Worker.csproj" />
   </Folder>
   <Folder Name="/solution items/">

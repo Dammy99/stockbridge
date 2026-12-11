@@ -1,10 +1,9 @@
 name: stockbridge
 
-x-dotnet-service: &dotnet-service
-  restart: unless-stopped
-  environment: &dotnet-env
-    ASPNETCORE_ENVIRONMENT: Development
-    ConnectionStrings__stockbridge: Host=postgres;Database=stockbridge;Username=postgres;Password=postgres
+x-shared-secrets: &shared-secrets
+  Shopify__ClientId: demo-client-id
+  Shopify__ClientSecret: demo-client-secret
+  Erp__WebhookSecret: demo-erp-webhook-secret
 
 services:
   postgres:
@@ -21,11 +20,16 @@ services:
       retries: 20
 
   api:
-    <<: *dotnet-service
     build:
       context: .
       args:
         PROJECT: StockBridge.Api
+    restart: unless-stopped
+    environment:
+      <<: *shared-secrets
+      ConnectionStrings__stockbridge: Host=postgres;Database=stockbridge;Username=postgres;Password=postgres
+      Demo__SimulatorUrl: http://simulator:8080
+      Demo__ErpUrl: http://erp:8080
     ports:
       - "8080:8080"
     depends_on:
@@ -33,14 +37,52 @@ services:
         condition: service_healthy
 
   worker:
-    <<: *dotnet-service
     build:
       context: .
       args:
         PROJECT: StockBridge.Worker
+    restart: unless-stopped
+    environment:
+      <<: *shared-secrets
+      ConnectionStrings__stockbridge: Host=postgres;Database=stockbridge;Username=postgres;Password=postgres
+      Shopify__AdminBaseUrl: http://simulator:8080
+      Erp__BaseUrl: http://erp:8080
     depends_on:
       api:
         condition: service_started
+      simulator:
+        condition: service_started
+      erp:
+        condition: service_started
+
+  simulator:
+    build:
+      context: .
+      args:
+        PROJECT: StockBridge.Simulator
+    restart: unless-stopped
+    environment:
+      Simulator__ClientId: demo-client-id
+      Simulator__ClientSecret: demo-client-secret
+      Simulator__WebhookUrl: http://api:8080/webhooks/shopify
+    ports:
+      - "8081:8080"
+
+  erp:
+    build:
+      context: .
+      args:
+        PROJECT: MockErp.Api
+    restart: unless-stopped
+    environment:
+      ConnectionStrings__erp: Host=postgres;Database=erp;Username=postgres;Password=postgres
+      Erp__WebhookSecret: demo-erp-webhook-secret
+      Erp__WebhookUrl: http://api:8080/webhooks/erp
+    ports:
+      - "8082:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
 
 volumes:
   postgres-data:

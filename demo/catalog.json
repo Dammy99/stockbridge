@@ -1,0 +1,330 @@
+{
+  "currency": "USD",
+  "locationId": 1,
+  "products": [
+    {
+      "id": 7100000001,
+      "title": "Ridgeline Daypack 22L",
+      "variants": [
+        {
+          "id": 8100000001,
+          "sku": "RDP22-BLACK",
+          "title": "Black",
+          "inventoryItemId": 9100000001,
+          "price": 89.0,
+          "stock": 55
+        },
+        {
+          "id": 8100000002,
+          "sku": "RDP22-OLIVE",
+          "title": "Olive",
+          "inventoryItemId": 9100000002,
+          "price": 89.0,
+          "stock": 25
+        },
+        {
+          "id": 8100000003,
+          "sku": "RDP22-RUST",
+          "title": "Rust",
+          "inventoryItemId": 9100000003,
+          "price": 89.0,
+          "stock": 60
+        }
+      ]
+    },
+    {
+      "id": 7100000002,
+      "title": "Summit Shell Jacket",
+      "variants": [
+        {
+          "id": 8100000004,
+          "sku": "SSJ-S",
+          "title": "S",
+          "inventoryItemId": 9100000004,
+          "price": 219.0,
+          "stock": 12
+        },
+        {
+          "id": 8100000005,
+          "sku": "SSJ-M",
+          "title": "M",
+          "inventoryItemId": 9100000005,
+          "price": 219.0,
+          "stock": 18
+        },
+        {
+          "id": 8100000006,
+          "sku": "SSJ-L",
+          "title": "L",
+          "inventoryItemId": 9100000006,
+          "price": 219.0,
+          "stock": 18
+        },
+        {
+          "id": 8100000007,
+          "sku": "SSJ-XL",
+          "title": "XL",
+          "inventoryItemId": 9100000007,
+          "price": 219.0,
+          "stock": 55
+        }
+      ]
+    },
+    {
+      "id": 7100000003,
+      "title": "Trailhead Running Shoe",
+      "variants": [
+        {
+          "id": 8100000008,
+          "sku": "TRS-41",
+          "title": "41",
+          "inventoryItemId": 9100000008,
+          "price": 139.0,
+          "stock": 12
+        },
+        {
+          "id": 8100000009,
+          "sku": "TRS-42",
+          "title": "42",
+          "inventoryItemId": 9100000009,
+          "price": 139.0,
+          "stock": 30
+        },
+        {
+          "id": 8100000010,
+          "sku": "TRS-43",
+          "title": "43",
+          "inventoryItemId": 9100000010,
+          "price": 139.0,
+          "stock": 12
+        },
+        {
+          "id": 8100000011,
+          "sku": "TRS-44",
+          "title": "44",
+          "inventoryItemId": 9100000011,
+          "price": 139.0,
+          "stock": 18
+        }
+      ]
+    },
+    {
+      "id": 7100000004,
+      "title": "Basecamp Tent 2P",
+      "variants": [
+        {
+          "id": 8100000012,
+          "sku": "BCT2",
+          "title": "Default",
+          "inventoryItemId": 9100000012,
+          "price": 349.0,
+          "stock": 60
+        }
+      ]
+    },
+    {
+      "id": 7100000005,
+      "title": "Alpine Down Sleeping Bag",
+      "variants": [
+        {
+          "id": 8100000013,
+          "sku": "ADS-REGULAR",
+          "title": "Regular",
+          "inventoryItemId": 9100000013,
+          "price": 279.0,
+          "stock": 60
+        },
+        {
+          "id": 8100000014,
+          "sku": "ADS-LONG",
+          "title": "Long",
+          "inventoryItemId": 9100000014,
+          "price": 279.0,
+          "stock": 18
+        }
+      ]
+    },
+    {
+      "id": 7100000006,
+      "title": "Granite Trekking Poles",
+      "variants": [
+        {
+          "id": 8100000015,
+          "sku": "GTP-PAIR",
+          "title": "Pair",
+          "inventoryItemId": 9100000015,
+          "price": 79.0,
+          "stock": 30
+        }
+      ]
+    },
+    {
+      "id": 7100000007,
+      "title": "Canyon Water Filter",
+      "variants": [
+        {
+          "id": 8100000016,
+          "sku": "CWF",
+          "title": "Default",
+          "inventoryItemId": 9100000016,
+          "price": 49.0,
+          "stock": 18
+        }
+      ]
+    },
+    {
+      "id": 7100000008,
+      "title": "Pathfinder Headlamp 400",
+      "variants": [
+        {
+          "id": 8100000017,
+          "sku": "PHL4",
+          "title": "Default",
+          "inventoryItemId": 9100000017,
+          "price": 39.0,
+          "stock": 60
+        }
+      ]
+    },
+    {
+      "id": 7100000009,
+      "title": "Cascade Merino Base Layer",
+      "variants": [
+        {
+          "id": 8100000018,
+          "sku": "CMB-S",
+          "title": "S",
+          "inventoryItemId": 9100000018,
+          "price": 95.0,
+          "stock": 12
+        },
+        {
+          "id": 8100000019,
+          "sku": "CMB-M",
+          "title": "M",
+          "inventoryItemId": 9100000019,
+          "price": 95.0,
+          "stock": 18
+        },
+        {
+          "id": 8100000020,
+          "sku": "CMB-L",
+          "title": "L",
+          "inventoryItemId": 9100000020,
+          "price": 95.0,
+          "stock": 30
+        }
+      ]
+    },
+    {
+      "id": 7100000010,
+      "title": "Ember Camp Stove",
+      "variants": [
+        {
+          "id": 8100000021,
+          "sku": "ECS",
+          "title": "Default",
+          "inventoryItemId": 9100000021,
+          "price": 69.0,
+          "stock": 12
+        }
+      ]
+    },
+    {
+      "id": 7100000011,
+      "title": "Timberline Insulated Bottle 750ml",
+      "variants": [
+        {
+          "id": 8100000022,
+          "sku": "TIB75-STEEL",
+          "title": "Steel",
+          "inventoryItemId": 9100000022,
+          "price": 34.0,
+          "stock": 60
+        },
+        {
+          "id": 8100000023,
+          "sku": "TIB75-FOREST",
+          "title": "Forest",
+          "inventoryItemId": 9100000023,
+          "price": 34.0,
+          "stock": 12
+        },
+        {
+          "id": 8100000024,
+          "sku": "TIB75-SAND",
+          "title": "Sand",
+          "inventoryItemId": 9100000024,
+          "price": 34.0,
+          "stock": 30
+        }
+      ]
+    },
+    {
+      "id": 7100000012,
+      "title": "Northwind Fleece Hoodie",
+      "variants": [
+        {
+          "id": 8100000025,
+          "sku": "NFH-S",
+          "title": "S",
+          "inventoryItemId": 9100000025,
+          "price": 119.0,
+          "stock": 12
+        },
+        {
+          "id": 8100000026,
+          "sku": "NFH-M",
+          "title": "M",
+          "inventoryItemId": 9100000026,
+          "price": 119.0,
+          "stock": 25
+        },
+        {
+          "id": 8100000027,
+          "sku": "NFH-L",
+          "title": "L",
+          "inventoryItemId": 9100000027,
+          "price": 119.0,
+          "stock": 40
+        },
+        {
+          "id": 8100000028,
+          "sku": "NFH-XL",
+          "title": "XL",
+          "inventoryItemId": 9100000028,
+          "price": 119.0,
+          "stock": 60
+        }
+      ]
+    },
+    {
+      "id": 7100000013,
+      "title": "Gift Card",
+      "variants": [
+        {
+          "id": 8100000029,
+          "sku": null,
+          "title": "Default",
+          "inventoryItemId": 9100000029,
+          "price": 50.0,
+          "stock": 999
+        }
+      ]
+    },
+    {
+      "id": 7100000014,
+      "title": "Trail Mix Bundle (legacy listing)",
+      "variants": [
+        {
+          "id": 8100000030,
+          "sku": "GTP-PAIR",
+          "title": "Pair",
+          "inventoryItemId": 9100000030,
+          "price": 75.0,
+          "stock": 5
+        }
+      ]
+    }
+  ]
+}
